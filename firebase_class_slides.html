@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase User System + Database</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            color: #2c3e50;
+            overflow: hidden;
+        }
+
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide {
+            background: #fefefe;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 60px;
+            max-width: 900px;
+            width: 90%;
+            min-height: 600px;
+            display: none;
+            position: relative;
+            border: 3px solid #ff6b35;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        .slide h1 {
+            color: #d84315;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 3px solid #ff8a50;
+            padding-bottom: 15px;
+        }
+
+        .slide h2 {
+            color: #e65100;
+            font-size: 2em;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .slide h3 {
+            color: #ff6b35;
+            font-size: 1.4em;
+            margin: 20px 0 15px 0;
+        }
+
+        .slide p, .slide li {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #37474f;
+        }
+
+        .slide ul {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .slide li {
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #ffcc80, #ffab40);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #ff6b35;
+        }
+
+        .activity-box {
+            background: #fff3e0;
+            border: 2px dashed #ff8a50;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .activity-box h4 {
+            color: #d84315;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .student-specific {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .student-card {
+            background: #ffecb3;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ff8f00;
+        }
+
+        .student-card h4 {
+            color: #e65100;
+            margin-bottom: 8px;
+        }
+
+        .code-block {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #d84315;
+            transform: scale(1.05);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-counter {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: #ff6b35;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .title-slide {
+            text-align: center;
+        }
+
+        .title-slide h1 {
+            font-size: 3.5em;
+            color: #d84315;
+            margin-bottom: 20px;
+        }
+
+        .bee-alpha {
+            font-size: 1.5em;
+            color: #ff8f00;
+            font-weight: bold;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            color: #5d4037;
+            margin-bottom: 30px;
+        }
+
+        .emoji {
+            font-size: 2em;
+            margin: 0 10px;
+        }
+
+        .interactive-icon {
+            background: #ffab40;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .time-indicator {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            background: #ffab40;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .objective-list {
+            background: #fff8e1;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #ffc947;
+        }
+
+        .database-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-card {
+            background: #ffecb3;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #ffb74d;
+        }
+
+        .firebase-logo {
+            text-align: center;
+            font-size: 4em;
+            margin: 20px 0;
+            color: #ff6b35;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- Slide 1: Title Slide -->
+        <div class="slide active title-slide">
+            <div class="slide-counter">1/25</div>
+            <div class="bee-alpha">🐝 Bee Alpha</div>
+            <h1>Firebase User System + Database</h1>
+            <p class="subtitle">Building Modern Web Applications with Real-time Data</p>
+            <div style="margin: 40px 0;">
+                <span class="emoji">🔥</span>
+                <span class="emoji">👥</span>
+                <span class="emoji">💾</span>
+                <span class="emoji">🚀</span>
+            </div>
+            <p style="font-size: 1.1em; color: #666;">Interactive 2-Hour Workshop for High School Developers</p>
+        </div>
+
+        <!-- Slide 2: Meet Your Instructors & Students -->
+        <div class="slide">
+            <div class="slide-counter">2/25</div>
+            <div class="time-indicator">5 min</div>
+            <h2>Let's Get Started! 👋</h2>
+            
+            <div class="activity-box">
+                <h4>🎯 Quick Project Update (1 minute each)</h4>
+                <div class="student-specific">
+                    <div class="student-card">
+                        <h4>Albert's Project:</h4>
+                        <p>Selective mutism chatbot assistant - now has user management with JsonBin!</p>
+                    </div>
+                    <div class="student-card">
+                        <h4>Vincent's Project:</h4>
+                        <p>Rowing training forum with Second Brain API + JsonBin user system</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight">
+                <h4>🔄 Migration Question:</h4>
+                <p><strong>"What challenges are you facing with JsonBin? How might Firebase solve them?"</strong></p>
+            </div>
+        </div>
+
+        <!-- Slide 3: Database Knowledge Check -->
+        <div class="slide">
+            <div class="slide-counter">3/25</div>
+            <div class="time-indicator">10 min</div>
+            <h2>Database Knowledge Check 🔍</h2>
+            
+            <div class="activity-box">
+                <h4>Interactive Assessment Questions:</h4>
+                <ul>
+                    <li><strong>"What comes to mind when you hear 'database'?"</strong></li>
+                    <li><strong>"You're using JsonBin for user management - how is that working?"</strong></li>
+                    <li><strong>"What limitations have you noticed with JsonBin?"</strong></li>
+                    <li><strong>"Have you worked with real-time data before?"</strong></li>
+                </ul>
+            </div>
+
+            <div class="student-specific">
+                <div class="student-card">
+                    <h4>Albert:</h4>
+                    <p>"How does JsonBin handle your chatbot's conversation history?"</p>
+                </div>
+                <div class="student-card">
+                    <h4>Vincent:</h4>
+                    <p>"What about real-time updates for forum discussions?"</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: What is a Database? -->
+        <div class="slide">
+            <div class="slide-counter">4/25</div>
+            <div class="time-indicator">8 min</div>
+            <h2>What is a Database? 🗃️</h2>
+            
+            <div class="activity-box">
+                <h4>🎭 Analogy Exercise: "A database is like a ___"</h4>
+                <p>Filing cabinet? Library? Spreadsheet? What do you think?</p>
+            </div>
+
+            <h3>Real-world Examples:</h3>
+            <ul>
+                <li><strong>Instagram:</strong> Where are your photos stored? 📸</li>
+                <li><strong>Spotify:</strong> How does it remember your playlists? 🎵</li>
+                <li><strong>Netflix:</strong> How does it know what you've watched? 📺</li>
+            </ul>
+
+            <div class="highlight">
+                <h4>Project Connections:</h4>
+                <p><strong>Albert:</strong> Your chatbot with JsonBin needs to remember: What did the user say before? What's their progress? Real-time sync?</p>
+                <p><strong>Vincent:</strong> Your forum with JsonBin needs: Who posted what? When? Live discussion updates?</p>
+            </div>
+        </div>
+
+        <!-- Slide 5: Types of Data Storage -->
+        <div class="slide">
+            <div class="slide-counter">5/25</div>
+            <div class="time-indicator">7 min</div>
+            <h2>Types of Data Storage 📊</h2>
+            
+            <div class="database-comparison">
+                <div class="comparison-card">
+                    <h3>Simple Storage</h3>
+                    <p>Files on your computer</p>
+                    <p style="font-size: 0.9em; color: #666;">What you might know already</p>
+                </div>
+                <div class="comparison-card">
+                    <h3>Database Storage</h3>
+                    <p>Organized, secure, shareable</p>
+                    <p style="font-size: 0.9em; color: #666;">What we're learning today</p>
+                </div>
+            </div>
+
+            <div class="activity-box">
+                <h4>🤔 Think About This:</h4>
+                <p><strong>"What problems happen when multiple people need to access the same file?"</strong></p>
+            </div>
+
+            <h3>Database Types:</h3>
+            <ul>
+                <li><strong>Structured (SQL):</strong> Like Excel spreadsheets - rows and columns</li>
+                <li><strong>Flexible (NoSQL):</strong> Like nested folders with labels - more flexible</li>
+            </ul>
+        </div>
+
+        <!-- Slide 6: CRUD Operations -->
+        <div class="slide">
+            <div class="slide-counter">6/25</div>
+            <div class="time-indicator">5 min</div>
+            <h2>Database Operations - "CRUD" ⚡</h2>
+            
+            <div class="highlight">
+                <h3>The Four Things You Do With Data:</h3>
+                <ul>
+                    <li><strong>C</strong>reate: Add new information ➕</li>
+                    <li><strong>R</strong>ead: Get information back 👁️</li>
+                    <li><strong>U</strong>pdate: Change existing information ✏️</li>
+                    <li><strong>D</strong>elete: Remove information ❌</li>
+                </ul>
+            </div>
+
+            <div class="activity-box">
+                <h4>📱 Instagram Example:</h4>
+                <ul>
+                    <li><strong>Create:</strong> Posting a new photo</li>
+                    <li><strong>Read:</strong> Scrolling through your feed</li>
+                    <li><strong>Update:</strong> Editing a caption</li>
+                    <li><strong>Delete:</strong> Removing a post</li>
+                </ul>
+            </div>
+
+            <div class="student-specific">
+                <div class="student-card">
+                    <h4>Albert:</h4>
+                    <p>What CRUD operations does your chatbot need?</p>
+                </div>
+                <div class="student-card">
+                    <h4>Vincent:</h4>
+                    <p>What CRUD operations does your forum need?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Why Firebase? -->
+        <div class="slide">
+            <div class="slide-counter">7/25</div>
+            <div class="time-indicator">10 min</div>
+            <h2>Why Firebase? 🔥</h2>
+            
+            <div class="firebase-logo">🔥</div>
+
+            <div class="activity-box">
+                <h4>🤔 Challenge Question:</h4>
+                <p><strong>"What challenges might you face with JsonBin that Firebase could solve?"</strong></p>
+                <ul style="margin-top: 10px;">
+                    <li>Real-time updates? ⚡</li>
+                    <li>Better authentication? 🔐</li>
+                    <li>Handling multiple users simultaneously? 👥</li>
+                    <li>Advanced security and permissions? 🔒</li>
+                    <li>Scaling as your app grows? 📈</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h3>Firebase = Upgrade! 🚀</h3>
+                <p><strong>Analogy:</strong> Like upgrading from a basic car to a Tesla - more features, better performance!</p>
+                <p>Google's "Backend-as-a-Service" - builds on what you know from JsonBin, but with superpowers!</p>
+            </div>
+        </div>
+
+        <!-- Slide 8: Firebase Services -->
+        <div class="slide">
+            <div class="slide-counter">8/25</div>
+            <div class="time-indicator">10 min</div>
+            <h2>Firebase Services Overview 🛠️</h2>
+            
+            <div class="activity-box">
+                <h4>🎯 Interactive Matching Game:</h4>
+                <p>I'll show you Firebase services - you guess what they do!</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 30px 0;">
+                <div class="comparison-card">
+                    <h3>🔐 Authentication</h3>
+                    <p>"Who is using my app?"</p>
+                </div>
+                <div class="comparison-card">
+                    <h3>💾 Realtime Database</h3>
+                    <p>"Where do I store data that updates instantly?"</p>
+                </div>
+                <div class="comparison-card">
+                    <h3>📁 Storage</h3>
+                    <p>"Where do I put files like images or videos?"</p>
+                </div>
+                <div class="comparison-card">
+                    <h3>🌐 Hosting</h3>
+                    <p>"How do I put my app online?"</p>
+                </div>
+            </div>
+
+            <div class="student-specific">
+                <div class="student-card">
+                    <h4>Albert:</h4>
+                    <p>Which Firebase services could enhance your JsonBin-based chatbot?</p>
+                </div>
+                <div class="student-card">
+                    <h4>Vincent:</h4>
+                    <p>How could Firebase improve your forum beyond what JsonBin offers?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Today's Learning Goals -->
+        <div class="slide">
+            <div class="slide-counter">9/25</div>
+            <h2>Today's Learning Goals 🎯</h2>
+            
+            <div class="objective-list">
+                <h3>By the end of this class, you will:</h3>
+                <ul>
+                    <li>✅ Migrate from JsonBin to Firebase authentication</li>
+                    <li>✅ Set up real-time database (upgrade from static JsonBin)</li>
+                    <li>✅ Implement advanced user permissions and data security</li>
+                    <li>✅ Connect Firebase to your existing projects smoothly</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h3>🏗️ Hands-On Approach:</h3>
+                <p>We'll build everything together, test it live, and connect it to your real projects!</p>
+            </div>
+
+            <div class="activity-box">
+                <h4>🎨 Migration Strategy:</h4>
+                <p>We'll upgrade your existing JsonBin projects to Firebase - keeping what works, improving what doesn't!</p>
+            </div>
+        </div>
+
+        <!-- Slide 10: Setting Up Firebase Project -->
+        <div class="slide">
+            <div class="slide-counter">10/25</div>
+            <div class="time-indicator">15 min</div>
+            <h2>Creating Your Firebase Project 🔨</h2>
+            
+            <div class="activity-box">
+                <h4>👨‍💻 Hands-on Activity:</h4>
+                <ol>
+                    <li><strong>Live Demo Together:</strong> I'll create a project (5 min)</li>
+                    <li><strong>You Follow Along:</strong> Create your own project (10 min)</li>
+                </ol>
+            </div>
+
+            <div class="student-specific">
+                <div class="student-card">
+                    <h4>Albert's Project Name:</h4>
+                    <p>"SelectiveMutismHelper"</p>
+                </div>
+                <div class="student-card">
+                    <h4>Vincent's Project Name:</h4>
+                    <p>"RowingTrainingHub"</p>
+                </div>
+            </div>
+
+            <div class="highlight">
+                <h4>🔧 Configuration Walkthrough:</h4>
+                <ul>
+                    <li>Project settings</li>
+                    <li>Web app setup</li>
+                    <li>Getting your config keys</li>
+                </ul>
+                <p><strong>Question:</strong> "What do you think these configuration keys are for?"</p>
+            </div>
+        </div>
+
+        <!-- Slide 11: Break Time -->
+        <div class="slide">
+            <div class="slide-counter">11/25</div>
+            <div class="time-indicator">10 min</div>
+            <h2>Break Time! ☕</h2>
+            
+            <div style="text-align: center; margin: 50px 0;">
+                <div style="font-size: 5em; margin-bottom: 30px;">☕🍪</div>
+                <h3>Take a 10-minute break!</h3>
+                <p style="font-size: 1.2em; margin: 20px 0;">Stretch, grab some water, check your Firebase project setup</p>
+            </div>
+
+            <div class="highlight">
+                <h4>🎯 Coming Up Next:</h4>
+                <p>We'll dive into building user authentication - the foundation of any modern web app!</p>
+            </div>
+        </div>
+
+        <!-- Slide 12: Why Authentication? -->
+        <div class="slide">
+            <div class="slide-counter">12/25</div>
+            <div class="time-indicator">8 min</div>
+            <h2>Why Authentication? 🔐</h2>
+            
+            <div class="activity-box">
+                <h4>🤔 Interactive Discussion:</h4>
+                <p><strong>"You have JsonBin authentication - what new login methods would you like to add?"</strong></p>
+                <p><strong>"What authentication challenges have you faced with JsonBin?"</strong></p>
+            </div>
+
+            <div class="highlight">
+                <h4>🚨 Security Scenario:</h4>
+                <p><strong>"What if anyone could pretend to be you in your app?"</strong></p>
+                <ul>
+                    <li>Someone could delete your data 😱</li>
+                    <li>Access private information 🕵️</li>
+                    <li>Post as you 📝</li>
+                    <li>Change your settings ⚙️</li>
+                </ul>
+            </div>
+
+            <div class="student-specific">
+                <div class="student-card">
+                    <h4>Albert:</h4>
+                    <p>How could Firebase Auth improve user experience for therapy sessions vs JsonBin?</p>
+                </div>
+                <div class="student-card">
+                    <h4>Vincent:</h4>
+                    <p>What additional authentication features would benefit your forum users?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Setting Up Authentication -->
+        <div class="slide">
+            <div class="slide-counter">13/25</div>
+            <div class="time-indicator">12 min</div>
+            <h2>Setting Up Authentication 🛠️</h2>
+            
+            <div class="activity-box">
+                <h4>👨‍💻 Hands-on Implementation - Firebase Auth Upgrade:</h4>
+                <ol>
+                    <li><strong>Enable Auth Methods (3 min):</strong>
+                        <ul>
+                            <li>Email/password (like JsonBin, but better) 📧</li>
+                            <li>Google sign-in (new feature!) 🔗</li>
+                        </ul>
+                    </li>
+                    <li><strong>Migrate from JsonBin (9 min):</strong>
+                        <ul>
+                            <li>Compare JsonBin vs Firebase Auth code</li>
+                            <li>Implement Firebase replacement</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <div class="code-block">
+// JsonBin vs Firebase Auth Comparison
+// OLD JsonBin way:
+// Manual API calls, token management
+
+// NEW Firebase way:
+import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
+const auth = getAuth();
+// Much simpler and more secure!
+            </div>
+
+            <div class="highlight">
+                <h4>🔄 Migration Benefits:</h4>
+                <p><strong>"How does Firebase Auth improve on your JsonBin setup?"</strong></p>
+            </div>
+        </div>
+
+        <!-- Slide 14: User Management -->
+        <div class="slide">
+            <div class="slide-counter">14/25</div>
+            <div class="time-indicator">10 min</div>
+            <h2>User Management Features 👥</h2>
+            
+            <div class="activity-box">
+                <h4>🔧 Migration Session - JsonBin to Firebase:</h4>
+                <ul>
+                    <li>Keep existing user accounts (migration strategy) ✅</li>
+                    <li>Add Firebase Auth features (Google login, better security) 🔄</li>
+                    <li>Improve error handling ⚠️</li>
+                    <li>Add password reset (easier than JsonBin) 🔒</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h4>🧪 Test Together:</h4>
+                <p>Everyone creates a test account - let's see authentication in action!</p>
+            </div>
+
+            <div class="activity-box">
+                <h4>💭 Migration Discussion:</h4>
+                <p><strong>"What user data do you want to keep from JsonBin vs. what can Firebase handle better?"</strong></p>
+            </div>
+
+            <div class="student-specific">
+                <div class="student-card">
+                    <h4>Albert:</h4>
+                    <p>How can Firebase Auth better handle anonymous users compared to JsonBin?</p>
+                </div>
+                <div class="student-card">
+                    <h4>Vincent:</h4>
+                    <p>What forum moderation features could Firebase Auth enable vs JsonBin?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Database Structure Design -->
+        <div class="slide">
+            <div class="slide-counter">15/25</div>
+            <div class="time-indicator">10 min</div>
+            <h2>Database Structure Design 📋</h2>
+            
+            <div class="activity-box">
+                <h4>📝 Interactive Planning Session:</h4>
+                <p><strong>"Let's redesign your JsonBin data structure for Firebase real-time capabilities"</strong></p>
+                <ol>
+                    <li><strong>Individual Work (5 min):</strong> Sketch improvements to your current JsonBin structure</li>
+                    <li><strong>Share & Discuss (5 min):</strong> Compare JsonBin limitations vs Firebase possibilities</li>
+                </ol>
+            </div>
+
+            <div class="highlight">
+                <h4>🌳 JsonBin to Firebase Structure Migration:</h4>
+                <p>We'll show how to transform your existing JsonBin data structure into Firebase's real-time JSON format</p>
+            </div>
+
+            <div class="student-specific">
+                <div class="student-card">
+                    <h4>Albert's Migration:</h4>
+                    <ul>
+                        <li>JsonBin user sessions → Firebase real-time sessions</li>
+                        <li>Static conversation history → Live conversation sync</li>
+                        <li>Manual progress tracking → Real-time progress metrics</li>
+                    </ul>
+                </div>
+                <div class="student-card">
+                    <h4>Vincent's Migration:</h4>
+                    <ul>
+                        <li>JsonBin forum posts → Firebase live posts</li>
+                        <li>Static user profiles → Dynamic user presence</li>
+                        <li>Basic topics → Real-time threaded discussions</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Database Operations -->
+        <div class="slide">
+            <div class="slide-counter">16/25</div>
+            <div class="time-indicator">15 min</div>
+            <h2>Implementing Database Operations 💾</h2>
+            
+            <div class="activity-box">
+                <h4>👨‍💻 Migration Coding Session:</h4>
+                <ol>
+                    <li><strong>Set up Firebase Database (5 min):</strong>
+                        <ul>
+                            <li>Initialize in Firebase console</li>
+                            <li>Compare to JsonBin setup</li>
+                        </ul>
+                    </li>
+                    <li><strong>Migrate Operations (10 min):</strong>
+                        <ul>
+                            <li>Convert JsonBin API calls to Firebase</li>
+                            <li>Add real-time listeners (new feature!)</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <div class="code-block">
+// JsonBin vs Firebase - Data Operations
+// OLD JsonBin way:
+// fetch('https://api.jsonbin.io/...', { method: 'PUT' })
+
+// NEW Firebase way:
+import { ref, set, onValue } from 'firebase/database';
+set(ref(database, 'users/' + userId), userData);
+// Plus real-time listeners!
+onValue(ref(database, 'users/'), (snapshot) => {
+  // Data updates automatically!
+});
+            </div>
+
+            <div class="highlight">
+                <h4>⚡ Real-time Demo - The Firebase Advantage:</h4>
+                <p>Open two browser tabs - watch instant updates happen! (JsonBin can't do this!)</p>
+            </div>
+
+            <div class="activity-box">
+                <h4>🧪 Interactive Testing - JsonBin vs Firebase:</h4>
+                <p>Students modify each other's databases and watch real-time changes</p>
+                <p><strong>Question:</strong> "How is this different from your JsonBin experience?"</p>
+            </div>
+        </div>
+
+        <!-- Slide 17: Database Security -->
+        <div class="slide">
+            <div class="slide-counter">17/25</div>
+            <div class="time-indicator">8 min</div>
+            <h2>Database Security Rules 🛡️</h2>
+            
+            <div class="activity-box">
+                <h4>🚨 Problem-Based Learning:</h4>
+                <p><strong>Scenario:</strong> "JsonBin has basic API key security - what if someone gets your key and deletes all your data?"</p>
+            </div>
+
+            <div class="highlight">
+                <h4>🔒 Firebase Security Rules - Major Upgrade from JsonBin!</h4>
+                <p>Granular control over who can read and write your data - way beyond JsonBin's API key system</p>
+            </div>
+
+            <div class="code-block">
+// JsonBin vs Firebase Security
+// JsonBin: Just an API key (anyone with key = full access)
+
+// Firebase Security Rules: Granular control
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    }
+  }
+}
+// Users can only access their own data!
+            </div>
+        </div>
+
+        <!-- Slide 18: Project Integration -->
+        <div class="slide">
+            <div class="slide-counter">18/25</div>
+            <div class="time-indicator">7 min</div>
+            <h2>Integration with Your Projects 🔗</h2>
+            
+            <div class="student-specific">
+                <div class="student-card">
+                    <h4>Albert's Migration:</h4>
+                    <ul>
+                        <li>Upgrade JsonBin chatbot to Firebase real-time system</li>
+                        <li>Migrate conversation history with better security</li>
+                        <li>Add real-time progress tracking</li>
+                        <li>Improve anonymous user handling</li>
+                    </ul>
+                </div>
+                <div class="student-card">
+                    <h4>Vincent's Migration:</h4>
+                    <ul>
+                        <li>Convert JsonBin forum to Firebase live discussions</li>
+                        <li>Add real-time user presence indicators</li>
+                        <li>Implement better user roles system</li>
+                        <li>Enable instant notification system</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="activity-box">
+                <h4>👨‍💻 Migration Work Time:</h4>
+                <p>Work on upgrading your JsonBin project to Firebase with targeted teacher support</p>
+            </div>
+
+            <div class="highlight">
+                <h4>🎯 Migration Goal:</h4>
+                <p>Successfully replace at least one JsonBin feature with Firebase in your project!</p>
+            </div>
+        </div>
+
+        <!-- Slide 19: Advanced Features Preview -->
+        <div class="slide">
+            <div class="slide-counter">19/25</div>
+            <div class="time-indicator">5 min</div>
+            <h2>Advanced Features Preview 🚀</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin: 30px 0;">
+                <div class="comparison-card">
+                    <h3>📁 File Storage</h3>
+                    <p>Images, videos, documents</p>
+                </div>
+                <div class="comparison-card">
+                    <h3>⚡ Cloud Functions</h3>
+                    <p>Server-side logic</p>
+                </div>
+                <div class="comparison-card">
+                    <h3>📊 Analytics</h3>
+                    <p>User behavior tracking</p>
+                </div>
+            </div>
+
+            <div class="activity-box">
+                <h4>🤔 Quick Demos & Discussion:</h4>
+                <p>I'll show you these features in action</p>
+            </div>
+
+            <div class="highlight">
+                <h4>💭 Reflection Question:</h4>
+                <p><strong>"Which of these features would enhance your projects?"</strong></p>
+            </div>
+
+            <div class="student-specific">
+                <div class="student-card">
+                    <h4>Albert:</h4>
+                    <p>File storage for voice recordings, Cloud Functions for AI processing (vs JsonBin limitations)</p>
+                </div>
+                <div class="student-card">
+                    <h4>Vincent:</h4>
+                    <p>File storage for rowing videos, Analytics for forum engagement (beyond JsonBin stats)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 20: Demo Time -->
+        <div class="slide">
+            <div class="slide-counter">20/25</div>
+            <div class="time-indicator">5 min</div>
+            <h2>Project Showcase Time! 🎭</h2>
+            
+            <div class="activity-box">
+                <h4>🎬 Students Demo Migration:</h4>
+                <p>Show one JsonBin feature that you've successfully upgraded to Firebase</p>
+                <ul>
+                    <li>What did you migrate?</li>
+                    <li>How is Firebase better than JsonBin for this feature?</li>
+                    <li>What migration challenges did you face?</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h4>👥 Peer Feedback:</h4>
+                <ul>
+                    <li>What worked well?</li>
+                    <li>What could be improved?</li>
+                    <li>What questions do you have?</li>
+                </ul>
+            </div>
+
+            <div style="text-align: center; margin: 40px 0; font-size: 3em;">
+                🎉👏🔥
+            </div>
+        </div>
+
+        <!-- Slide 21: Reflection Questions -->
+        <div class="slide">
+            <div class="slide-counter">21/25</div>
+            <div class="time-indicator">5 min</div>
+            <h2>Reflection & Planning 🤔</h2>
+            
+            <div class="activity-box">
+                <h4>💭 Migration Reflection Questions:</h4>
+                <ul>
+                    <li><strong>"What was the most challenging part of migrating from JsonBin?"</strong></li>
+                    <li><strong>"Which Firebase feature impressed you the most vs JsonBin?"</strong></li>
+                    <li><strong>"What will you migrate next from JsonBin to Firebase?"</strong></li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h4>🎯 Migration Checkpoints:</h4>
+                <ul>
+                    <li>✅ Can you migrate user accounts from JsonBin to Firebase?</li>
+                    <li>✅ Can you use real-time data instead of static JsonBin data?</li>
+                    <li>✅ Do you understand Firebase security improvements?</li>
+                    <li>✅ Can you plan the rest of your JsonBin migration?</li>
+                </ul>
+            </div>
+
+            <div class="student-specific">
+                <div class="student-card">
+                    <h4>Albert:</h4>
+                    <p>How will Firebase real-time features improve your therapy chatbot vs JsonBin?</p>
+                </div>
+                <div class="student-card">
+                    <h4>Vincent:</h4>
+                    <p>What forum features can you now build with Firebase that JsonBin couldn't handle?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 22: Homework Assignment -->
+        <div class="slide">
+            <div class="slide-counter">22/25</div>
+            <h2>Next Steps & Homework 📚</h2>
+            
+            <div class="student-specific">
+                <div class="student-card">
+                    <h4>Albert's Migration Plan:</h4>
+                    <ul>
+                        <li>Complete user authentication migration from JsonBin</li>
+                        <li>Implement real-time conversation sync</li>
+                        <li>Add live therapy progress tracking</li>
+                    </ul>
+                </div>
+                <div class="student-card">
+                    <h4>Vincent's Migration Plan:</h4>
+                    <ul>
+                        <li>Migrate forum user system from JsonBin</li>
+                        <li>Implement real-time discussion threads</li>
+                        <li>Add live user presence indicators</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="activity-box">
+                <h4>🤝 Both Students - Migration Homework:</h4>
+                <ul>
+                    <li>Complete one full feature migration from JsonBin to Firebase</li>
+                    <li>Test Firebase real-time capabilities with actual users</li>
+                    <li>Document JsonBin vs Firebase performance differences</li>
+                    <li>Prepare migration questions for next session</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h4>🎯 Migration Success Criteria:</h4>
+                <p>Come to next class with at least one JsonBin feature completely migrated to Firebase!</p>
+            </div>
+        </div>
+
+        <!-- Slide 23: Resources & Documentation -->
+        <div class="slide">
+            <div class="slide-counter">23/25</div>
+            <h2>Helpful Resources 📖</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="comparison-card">
+                    <h3>📚 Official Docs</h3>
+                    <ul style="text-align: left;">
+                        <li>Firebase Documentation</li>
+                        <li>JavaScript SDK Guide</li>
+                        <li>Security Rules Reference</li>
+                    </ul>
+                </div>
+                <div class="comparison-card">
+                    <h3>🛠️ Tools</h3>
+                    <ul style="text-align: left;">
+                        <li>Firebase Console</li>
+                        <li>Chrome DevTools</li>
+                        <li>Firebase CLI</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="activity-box">
+                <h4>🆘 Migration Help:</h4>
+                <ul>
+                    <li>Compare JsonBin API docs with Firebase docs</li>
+                    <li>Use Firebase console for debugging (better than JsonBin's interface)</li>
+                    <li>Check browser console for Firebase error messages</li>
+                    <li>Ask questions about specific migration challenges!</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <h4>💡 Migration Pro Tips:</h4>
+                <ul>
+                    <li>Migrate one feature at a time - don't try to replace all of JsonBin at once</li>
+                    <li>Keep JsonBin running alongside Firebase during transition</li>
+                    <li>Test Firebase real-time features - they're the biggest improvement!</li>
+                    <li>Firebase security rules are complex but powerful - start simple</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 24: What's Next? -->
+        <div class="slide">
+            <div class="slide-counter">24/25</div>
+            <h2>What's Next? 🔮</h2>
+            
+            <div class="objective-list">
+                <h3>Future Migration Topics We Could Explore:</h3>
+                <ul>
+                    <li>🖼️ File uploads and media storage (vs JsonBin's limitations)</li>
+                    <li>🤖 Integrating AI/ML with Firebase (better than JsonBin + AI APIs)</li>
+                    <li>📱 Building mobile apps with Firebase (JsonBin doesn't have mobile SDKs)</li>
+                    <li>⚡ Advanced Cloud Functions (server-side logic JsonBin can't provide)</li>
+                    <li>📊 Firebase Analytics vs basic JsonBin tracking</li>
+                    <li>🌐 Firebase Hosting vs manual deployment</li>
+                </ul>
+            </div>
+
+            <div class="activity-box">
+                <h4>🗳️ Vote for Next Migration Session:</h4>
+                <p>What aspect of JsonBin → Firebase migration interests you most for our next class?</p>
+            </div>
+
+            <div class="highlight">
+                <h4>🎯 Your Projects Will Evolve:</h4>
+                <p>With Firebase replacing JsonBin, you now have enterprise-grade backend capabilities!</p>
+            </div>
+        </div>
+
+        <!-- Slide 25: Thank You -->
+        <div class="slide title-slide">
+            <div class="slide-counter">25/25</div>
+            <div class="bee-alpha">🐝 Bee Alpha</div>
+            <h1>Thank You! 🎉</h1>
+            
+            <div style="margin: 40px 0;">
+                <span class="emoji">🔥</span>
+                <span class="emoji">👨‍💻</span>
+                <span class="emoji">🚀</span>
+                <span class="emoji">💪</span>
+            </div>
+            
+            <div class="highlight">
+                <h3>You've Successfully Migrated:</h3>
+                <ul style="font-size: 1.2em;">
+                    <li>✅ JsonBin user system → Firebase authentication</li>
+                    <li>✅ Static data storage → Real-time database</li>
+                    <li>✅ Basic API security → Advanced security rules</li>
+                    <li>✅ Manual updates → Live project integration</li>
+                </ul>
+            </div>
+
+            <p style="font-size: 1.3em; margin-top: 30px; color: #d84315;">
+                <strong>Your JsonBin to Firebase migration journey begins! 🌟</strong>
+            </p>
+
+            <div style="margin-top: 40px; font-size: 1em; color: #666;">
+                Questions about migration? Ready for the next Firebase challenge? Let's keep upgrading! 💻
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">⬅️ Previous</button>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next ➡️</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function changeSlide(direction) {
+            if (direction === 1 && currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            } else if (direction === -1 && currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>
